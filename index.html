@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seego — Chatea. Crea. Vive.</title>
+<meta name="description" content="Seego — Le premier chat où tu crées, partages et vis sans jamais quitter la conversation.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --purple: #7B61FF;
+    --pink: #FF4FD8;
+    --cyan: #00D4FF;
+    --gold: #F59E0B;
+    --bg: #050315;
+    --bg2: #0a0820;
+    --glass: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --text: #ffffff;
+    --muted: rgba(255,255,255,0.45);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* AMBIENT BACKGROUND */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.18;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--purple); top: -200px; left: -100px; animation: drift1 12s ease-in-out infinite alternate; }
+  .orb2 { width: 400px; height: 400px; background: var(--pink); top: 100px; right: -100px; animation: drift2 10s ease-in-out infinite alternate; }
+  .orb3 { width: 500px; height: 500px; background: var(--cyan); bottom: 0; left: 30%; animation: drift3 14s ease-in-out infinite alternate; }
+
+  @keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(40px, 60px); } }
+  @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-30px, 40px); } }
+  @keyframes drift3 { from { transform: translate(0,0); } to { transform: translate(20px, -50px); } }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 24px;
+    backdrop-filter: blur(20px);
+    background: rgba(5,3,21,0.7);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo img { width: 36px; height: 36px; border-radius: 10px; }
+  .nav-logo span { font-size: 20px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: white; }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white; border: none; border-radius: 20px;
+    padding: 10px 22px; font-size: 14px; font-weight: 700;
+    cursor: pointer; text-decoration: none; transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    padding: 160px 0 100px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(123,97,255,0.15);
+    border: 1px solid rgba(123,97,255,0.3);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 13px; color: #a78bfa; font-weight: 600;
+    margin-bottom: 32px;
+  }
+  .hero-badge::before { content: '✦'; }
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 900;
+    letter-spacing: -3px;
+    line-height: 1.0;
+    margin-bottom: 24px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 50%, var(--cyan) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--muted);
+    max-width: 560px; margin: 0 auto 48px;
+    line-height: 1.6; font-weight: 400;
+  }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white; text-decoration: none; border-radius: 28px;
+    padding: 16px 32px; font-size: 16px; font-weight: 700;
+    box-shadow: 0 0 40px rgba(123,97,255,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(123,97,255,0.5); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--glass); border: 1px solid var(--border);
+    color: white; text-decoration: none; border-radius: 28px;
+    padding: 16px 32px; font-size: 16px; font-weight: 600;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); }
+
+  /* MOCKUP */
+  .mockup-section { padding: 60px 0 100px; }
+  .mockup-wrap {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    padding: 40px;
+    backdrop-filter: blur(20px);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .mock-card {
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 9/16;
+    background: linear-gradient(135deg, #0a0820, #1a0535);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 20px; position: relative;
+  }
+  .mock-card::before {
+    content: attr(data-emoji);
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%);
+    font-size: 48px;
+  }
+  .mock-label { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .mock-desc { font-size: 11px; color: var(--muted); }
+
+  /* FEATURES */
+  .features { padding: 100px 0; }
+  .section-eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--purple); margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(32px, 5vw, 52px); font-weight: 800;
+    letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-sub { font-size: 18px; color: var(--muted); max-width: 480px; line-height: 1.6; margin-bottom: 64px; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .feature-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 32px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .feature-card:hover { border-color: rgba(123,97,255,0.4); transform: translateY(-4px); }
+  .feature-icon { font-size: 32px; margin-bottom: 20px; }
+  .feature-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .feature-desc { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+  /* TAGLINE SECTION */
+  .tagline-section {
+    padding: 100px 0;
+    text-align: center;
+  }
+  .tagline-big {
+    font-size: clamp(40px, 7vw, 80px);
+    font-weight: 900; letter-spacing: -2px;
+    line-height: 1.1;
+  }
+  .tagline-big span {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple), var(--pink), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* DOWNLOAD */
+  .download { padding: 100px 0; }
+  .download-card {
+    background: linear-gradient(135deg, rgba(123,97,255,0.15), rgba(255,79,216,0.08));
+    border: 1px solid rgba(123,97,255,0.3);
+    border-radius: 40px; padding: 80px 40px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .download-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.2) 0%, transparent 70%);
+  }
+  .download-card h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; position: relative; }
+  .download-card p { font-size: 18px; color: var(--muted); margin-bottom: 48px; position: relative; }
+  .store-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .store-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: white; color: #050315;
+    text-decoration: none; border-radius: 16px;
+    padding: 14px 28px; font-size: 15px; font-weight: 700;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .store-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+  .store-btn-icon { font-size: 24px; }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 0 40px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: gap; gap: 24px; }
+  .footer-logo { display: flex; align-items: center; gap: 10px; }
+  .footer-logo img { width: 28px; height: 28px; border-radius: 8px; }
+  .footer-logo span { font-size: 16px; font-weight: 800; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .footer-links a:hover { color: white; }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,0.2); }
+
+  /* PRIVACY PAGE */
+  .legal-page { padding: 140px 0 80px; max-width: 720px; }
+  .legal-page h1 { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+  .legal-page .date { color: var(--muted); font-size: 14px; margin-bottom: 48px; }
+  .legal-page h2 { font-size: 22px; font-weight: 700; margin: 40px 0 12px; }
+  .legal-page p { color: var(--muted); line-height: 1.8; margin-bottom: 16px; }
+  .legal-page ul { color: var(--muted); line-height: 1.8; padding-left: 20px; margin-bottom: 16px; }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .mockup-wrap { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; }
+    .mock-card { aspect-ratio: 16/9; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">
+      <img src="icon.png" alt="Seego">
+      <span>Seego</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Fonctionnalités</a>
+      <a href="#download">Télécharger</a>
+      <a href="privacy.html">Confidentialité</a>
+    </div>
+    <a class="nav-cta" href="#download">Télécharger</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">Le chat réinventé par l'IA</div>
+      <h1>
+        <span class="grad">Chatea.</span><br>
+        <span class="grad">Crea.</span><br>
+        <span class="grad">Vive.</span>
+      </h1>
+      <p class="hero-sub">Le premier chat où tu génères des images, transformes tes photos et partages ta créativité — sans jamais quitter la conversation.</p>
+      <div class="hero-btns">
+        <a class="btn-primary" href="#download">🍎 App Store</a>
+        <a class="btn-secondary" href="#download">▶ Google Play</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-eyebrow">Pourquoi Seego</div>
+      <h2 class="section-title">Tout dans un seul flux</h2>
+      <p class="section-sub">Fini les allers-retours entre apps. Crée, partage et vis depuis le chat.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🖼️</div>
+          <div class="feature-title">Fonds de chat IA</div>
+          <div class="feature-desc">Génère un fond forêt, ciel ou spatial directement dans le chat. Chaque conversation devient unique.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <div class="feature-title">Muse Studio</div>
+          <div class="feature-desc">Transforme ta photo en œuvre d'art avec FLUX AI. Édite, affine, publie — sans quitter Seego.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-title">7 agents IA</div>
+          <div class="feature-desc">Nova, Sage, Luna, Iris, Coach, Chef, News — des assistants spécialisés qui répondent dans ta langue.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <div class="feature-title">Vidéochat intégré</div>
+          <div class="feature-desc">Appelle sans quitter le contexte de ta conversation. Tes messages et médias restent là.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌍</div>
+          <div class="feature-title">Discover</div>
+          <div class="feature-desc">Partage tes créations IA avec la communauté. Réactions, commentaires, tout en temps réel.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <div class="feature-title">Aura Stories</div>
+          <div class="feature-desc">Des stories générées par IA qui expirent en 24h. Ta créativité du moment, amplifiée.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tagline-section">
+    <div class="container">
+      <p style="font-size:16px; color:var(--muted); margin-bottom:24px; letter-spacing:2px; text-transform:uppercase; font-weight:600;">La différence Seego</p>
+      <div class="tagline-big">
+        <span>Avant :</span> 6 étapes.<br>
+        <span>Avec Seego :</span> 2.
+      </div>
+      <p style="font-size:18px; color:var(--muted); margin-top:32px; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.6;">Générer une image IA et l'envoyer dans WhatsApp prend 6 étapes. Dans Seego, tu génères et tu envoies. C'est tout.</p>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="container">
+      <div class="download-card">
+        <h2>Télécharge Seego gratuitement</h2>
+        <p>Disponible sur iOS et Android. 20 coins offerts à l'inscription.</p>
+        <div class="store-btns">
+          <a class="store-btn" href="#">
+            <span class="store-btn-icon">🍎</span>
+            <div>
+              <div style="font-size:10px; font-weight:500; opacity:0.6">Télécharger sur</div>
+              <div>App Store</div>
+            </div>
+          </a>
+          <a class="store-btn" href="#">
+            <span class="store-btn-icon">▶</span>
+            <div>
+              <div style="font-size:10px; font-weight:500; opacity:0.6">Disponible sur</div>
+              <div>Google Play</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <img src="icon.png" alt="Seego">
+        <span>Seego</span>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Confidentialité</a>
+        <a href="terms.html">CGU</a>
+        <a href="mailto:seego.app.app@gmail.com">Contact</a>
+      </div>
+      <div class="footer-copy">© 2026 Halexen. Tous droits réservés.</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
